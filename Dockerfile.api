@@ -21,9 +21,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # 5. COPY THE APPLICATION CODE
-# Copies your main.py file and local db/ folder into the container.
+# Copies your main.py file into the container.
 COPY main.py .
-COPY db/ ./db/
 
 # 6. PORT EXPOSURE
 # Tells Docker that this container will listen on port 8000 at runtime.
