@@ -20,11 +20,11 @@ jobs:
     steps:
     # Step A: Copy your code repository onto the cloud runner
     - name: Checkout Code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     # Step B: Install Python 3.10 inside the cloud runner environment
     - name: Set up Python 3.10
-      uses: actions/checkout@v3
+      uses: actions/setup-python@v5
       with:
         python-version: '3.10'
 
