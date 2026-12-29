@@ -1,0 +1,48 @@
+# 1. THE DEPLOYMENT CONFIGURATION
+# Why Deployment? This tells Kubernetes how to run and maintain copies (replicas) of our API pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-api-deployment
+  labels:
+    app: rag-api
+spec:
+  replicas: 1 # We start with 1 pod, but Kubernetes lets us scale this to 100 instantly if needed!
+  selector:
+    matchLabels:
+      app: rag-api
+  template:
+    metadata:
+      labels:
+        app: rag-api
+    spec:
+      containers:
+      - name: rag-api-container
+        # Must match the image loaded into Minikube
+        image: custom-rag-app-api:latest
+        # Why Never? This prevents Kubernetes from trying to download the image from the public Docker Hub.
+        imagePullPolicy: Never 
+        ports:
+        - containerPort: 8000
+        env:
+        # Why host.minikube.internal? Inside Minikube, this special DNS routes requests back to your Mac's localhost.
+        # This allows our container to talk directly to your Mac's native Ollama application!
+        - name: OLLAMA_HOST
+          value: "http://host.minikube.internal:11434"
+
+---
+# 2. THE SERVICE CONFIGURATION
+# Why Service? Pods in Kubernetes get deleted and recreated with brand new IP addresses.
+# A Service acts as a permanent, fixed gateway pointing to our active API pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-api-service
+spec:
+  selector:
+    app: rag-api
+  ports:
+    - protocol: TCP
+      port: 8000 # The port other services inside the cluster will use to call this API
+      targetPort: 8000
+      

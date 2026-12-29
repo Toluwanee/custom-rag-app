@@ -1,0 +1,31 @@
+services:
+  # 1. THE BACKEND API SERVICE
+  api:
+    # Build using our custom API Dockerfile
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    # Why environment variable? This tells our container how to reach Ollama on your Mac!
+    # 'host.docker.internal' is a special DNS name that routes traffic outside the container to your Mac host.
+    environment:
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    # Why volumes? This mounts your local './db' directory to the container.
+    # This ensures ChromaDB embeddings stay saved even if the container is deleted!
+    volumes:
+      - ./db:/app/db
+
+  # 2. THE FRONTEND UI SERVICE
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    ports:
+      - "8501:8501"
+    # Why depends_on? This ensures the API starts up before the frontend launches.
+    depends_on:
+      - api
+    environment:
+      # Tells Streamlit to route API requests to our container backend service named 'api'
+      - BACKEND_URL=http://api:8000

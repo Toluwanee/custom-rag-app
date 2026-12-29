@@ -1,0 +1,44 @@
+# 1. THE DEPLOYMENT CONFIGURATION
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-ui-deployment
+  labels:
+    app: rag-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rag-ui
+  template:
+    metadata:
+      labels:
+        app: rag-ui
+    spec:
+      containers:
+      - name: rag-ui-container
+        image: custom-rag-app-ui:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8501
+        env:
+        # Why rag-api-service? Kubernetes contains built-in DNS!
+        # The frontend container can reach the API simply by using the Service name we defined in k8s-api.yaml.
+        - name: BACKEND_URL
+          value: "http://rag-api-service:8000"
+
+---
+# 2. THE SERVICE CONFIGURATION
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-ui-service
+spec:
+  type: NodePort # Why NodePort? This exposes the service outside the cluster so you can open it on your Mac.
+  selector:
+    app: rag-ui
+  ports:
+    - protocol: TCP
+      port: 8501
+      targetPort: 8501
+      

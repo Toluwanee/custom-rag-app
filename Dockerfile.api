@@ -1,0 +1,34 @@
+# 1. BASE IMAGE
+# Why python:3.10-slim? It is a tiny, highly optimized Linux image containing Python 3.10.
+# Using a slim image keeps our container file size lightweight.
+FROM python:3.10-slim
+
+# 2. WORK DIRECTORY
+# Why set workdir? This sets the folder inside the container where all our commands run.
+WORKDIR /app
+
+# 3. INSTALL SYSTEM DEPENDENCIES
+# Why build-essential? ChromaDB sometimes requires compiling C++ libraries on startup.
+# We install compiler tools and clean up the cache to keep the image small.
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# 4. COPY AND INSTALL PYTHON PACKAGES
+# Why copy requirements first? Docker caches layers. 
+# Copying only requirements first means Docker doesn't reinstall libraries when you change your code.
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 5. COPY THE APPLICATION CODE
+# Copies your main.py file and local db/ folder into the container.
+COPY main.py .
+COPY db/ ./db/
+
+# 6. PORT EXPOSURE
+# Tells Docker that this container will listen on port 8000 at runtime.
+EXPOSE 8000
+
+# 7. RUN COMMAND
+# Starts our FastAPI server using Uvicorn on all network interfaces (0.0.0.0).
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
