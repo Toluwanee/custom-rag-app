@@ -1,0 +1,23 @@
+# fastapi: A fast web framework used to create our API endpoints.
+fastapi
+
+# uvicorn: The web server engine that runs and hosts our FastAPI application.
+uvicorn
+
+# chromadb: A local vector database that saves and searches document embeddings.
+chromadb
+
+# ollama: The Python client library that lets our code talk to the local Ollama AI.
+ollama
+
+# pymupdf: A library used to read, parse, and extract raw text from PDF files.
+pymupdf
+
+# streamlit: A Python framework that lets us quickly build a clean web-based chat interface.
+streamlit
+
+# pytest: The standard Python framework used to write and run code test suites.
+pytest
+
+# httpx: A fast HTTP client required by FastAPI to simulate network requests during testing.
+httpx

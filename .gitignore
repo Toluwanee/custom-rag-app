@@ -4,4 +4,9 @@ tracker.db
 __pycache__/
 .pytest_cache/
 *.pdf
-*.txt
+
+# Ignore txt files only inside our documents folder
+documents/*.txt
+
+# Explicitly ensure requirements.txt is NEVER ignored by Git
+!requirements.txt
