@@ -1,60 +1,70 @@
-# 1. WORKFLOW NAME AND TRIGGERS
-# Why name? This displays clearly in your GitHub repository's 'Actions' tab.
 name: RAG Pipeline CI Guardrails
 
-# Why on? This tells GitHub exactly when to run these automated checks.
-# We trigger it on every push or pull request to the 'main' branch.
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
 
-# 2. PIPELINE JOBS
-# Jobs run on fresh cloud virtual machines hosted by GitHub.
 jobs:
-  # JOB 1: RUN CODE QUALITY TESTS
   run-tests:
-    runs-on: ubuntu-latest # Runs on a clean Linux cloud runner
-
+    runs-on: ubuntu-latest
     steps:
-    # Step A: Copy your code repository onto the cloud runner
     - name: Checkout Code
       uses: actions/checkout@v4
 
-    # Step B: Install Python 3.10 inside the cloud runner environment
     - name: Set up Python 3.10
       uses: actions/setup-python@v5
       with:
         python-version: '3.10'
 
-    # Step C: Install dependencies with caching to make runs faster
     - name: Install Dependencies
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
 
-    # Step D: Run our test file using pytest
     - name: Run Pytest Suite
       run: |
-        pytest test_main.py
+        python -m pytest test_main.py
 
-  # JOB 2: RUN DOCKER BUILD GUARDRAILS
-  # Why needs? The Docker build job will only run if our Python tests pass successfully!
   build-docker-containers:
     needs: run-tests
     runs-on: ubuntu-latest
-
     steps:
     - name: Checkout Code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
-    # Step A: Verify that the API container compiles cleanly
+    # 1. BUILD THE API CONTAINER
+    # Why? We must compile the image first before we can run security scans on it.
     - name: Build API Docker Image
       run: |
         docker build -f Dockerfile.api -t rag-api-test:latest .
 
-    # Step B: Verify that the UI container compiles cleanly
+    # 2. RUN TRIVY SECURITY SCAN ON THE API CONTAINER
+    # Why aquasecurity/trivy-action? This is the official github action to run Trivy in the cloud.
+    # We set exit-code: '1' so the build fails if it finds severe (HIGH or CRITICAL) bugs.
+    - name: Run Trivy Vulnerability Scan on API
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: 'rag-api-test:latest'
+        format: 'table'
+        exit-code: '1' # FAIL the pipeline if critical issues are found
+        ignore-unfixed: true # Only flag bugs that have active security patches available
+        vuln-type: 'os,library'
+        severity: 'CRITICAL,HIGH'
+
+    # 3. BUILD THE UI CONTAINER
     - name: Build UI Docker Image
       run: |
         docker build -f Dockerfile.ui -t rag-ui-test:latest .
+
+    # 4. RUN TRIVY SECURITY SCAN ON THE UI CONTAINER
+    - name: Run Trivy Vulnerability Scan on UI
+      uses: aquasecurity/trivy-action@master
+      with:
+        image-ref: 'rag-ui-test:latest'
+        format: 'table'
+        exit-code: '1'
+        ignore-unfixed: true
+        vuln-type: 'os,library'
+        severity: 'CRITICAL,HIGH'

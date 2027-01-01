@@ -16,13 +16,13 @@ def test_health_check_endpoint():
     """
     # Simulate a GET request to "/"
     response = client.get("/")
-    
+
     # Assert that the HTTP status code is 200 (OK)
     assert response.status_code == 200
-    
+
     # Extract the JSON payload response
     data = response.json()
-    
+
     # Assert that the values match our system configuration
     assert data["status"] == "healthy"
     assert "database_connected" in data
@@ -40,12 +40,12 @@ def test_invalid_file_upload_blocks():
     file_payload = {
         "file": ("malicious_script.png", b"fake_image_bytes", "image/png")
     }
-    
+
     # Send a POST request to our upload endpoint
     response = client.post("/upload", files=file_payload)
-    
+
     # Assert that the server successfully blocked the request with a 400 error code
     assert response.status_code == 400
-    
+
     # Assert that the error message describes the format violation
     assert "Unsupported file format" in response.json()["detail"]

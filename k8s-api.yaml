@@ -21,7 +21,7 @@ spec:
         # Must match the image loaded into Minikube
         image: custom-rag-app-api:latest
         # Why Never? This prevents Kubernetes from trying to download the image from the public Docker Hub.
-        imagePullPolicy: Never 
+        imagePullPolicy: Never
         ports:
         - containerPort: 8000
         env:
@@ -45,4 +45,3 @@ spec:
     - protocol: TCP
       port: 8000 # The port other services inside the cluster will use to call this API
       targetPort: 8000
-      

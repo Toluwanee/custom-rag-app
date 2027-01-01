@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # 4. COPY AND INSTALL PYTHON PACKAGES
-# Why copy requirements first? Docker caches layers. 
+# Why copy requirements first? Docker caches layers.
 # Copying only requirements first means Docker doesn't reinstall libraries when you change your code.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

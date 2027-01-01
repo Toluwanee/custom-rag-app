@@ -68,7 +68,7 @@ def upload_document(file: UploadFile = File(...)):
         # Why? We must block unsupported file types (like images or music) from breaking our database.
         _, ext = os.path.splitext(file.filename)
         ext = ext.lower()
-        
+
         if ext not in [".pdf", ".txt"]:
             raise HTTPException(
                 status_code=400,
@@ -88,7 +88,7 @@ def upload_document(file: UploadFile = File(...)):
             for page in doc:
                 # We add double newlines between pages to keep a clean, structured layout.
                 raw_text += page.get_text() + "\n\n"
-        
+
         elif ext == ".txt":
             # Plain text bytes are simply decoded to standard Python strings using UTF-8.
             raw_text = file_bytes.decode("utf-8")
@@ -148,7 +148,7 @@ def query_rag_system(user_question: str):
             query_texts=[user_question],
             n_results=1
         )
-        
+
         context = ""
         if search_results and search_results["documents"] and search_results["documents"][0]:
             context = search_results["documents"][0][0]

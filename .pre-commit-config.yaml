@@ -1,0 +1,24 @@
+# Why repos? This lists the open-source security hooks we want to download.
+repos:
+  # 1. BASIC GIT SANITY CHECKS
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      # Prevents committing giant files to GitHub
+      - id: check-added-large-files
+        args: ['--maxkb=500']
+      # Stops you from accidentally committing AWS keys or password strings
+      - id: detect-private-key
+      # Ensures all code files end with a clean new line
+      - id: end-of-file-fixer
+      # Trims trailing empty spaces from code lines
+      - id: trailing-whitespace
+
+  # 2. PYTHON SECURITY SCANNER
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.5
+    hooks:
+      # Why Bandit? It scans Python code for security bugs (like SQL injection or weak passwords).
+      - id: bandit
+        args: ["-iii", "-ll"]
+        additional_dependencies: ["pbr"]
