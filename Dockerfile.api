@@ -1,7 +1,7 @@
 # 1. BASE IMAGE
 # Why python:3.10-slim? It is a tiny, highly optimized Linux image containing Python 3.10.
 # Using a slim image keeps our container file size lightweight.
-FROM python:3.10-slim
+FROM python:3.11-slim
 
 # 2. WORK DIRECTORY
 # Why set workdir? This sets the folder inside the container where all our commands run.
